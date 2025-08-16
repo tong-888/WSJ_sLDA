@@ -1,0 +1,15 @@
+{
+  "generated_at": "2025-08-16T22:53:53.844983",
+  "train_window": {
+    "use_train_window": true,
+    "start": "1984-01-01",
+    "end": "2025-03-10"
+  },
+  "doc_count": 104736,
+  "thresholds": {
+    "min_df": 10,
+    "max_doc_ratio": 0.3,
+    "keep_n": 2000
+  },
+  "vocab_size": 2000
+}

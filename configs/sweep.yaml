@@ -1,0 +1,22 @@
+# === 仅用于扫参覆盖：configs/sweep.yaml =======================================
+# 本文件只定义 sweep 小节；05_sweep.py 会先读 configs/default.yaml，
+# 再用此处的 sweep 覆盖 default.yaml 中的 sweep，同步生效。
+#
+# 说明：
+# - ks / seeds：扫参网格；05 会对 (k, seed) 做笛卡尔积
+# - n_iter / infer_iter：训练与推断迭代步数（对网格内所有任务生效）
+# - choose_by：排行榜主排序键（建议 "val_r2" 或 "val_direction_acc"）
+# - secondary：并列时的次排序键（可多项）
+# - jobs：05 内部预留参数（当前串行执行，避免改写 default.yaml 的竞争）
+# - resume：true 时，会读取历史 sweep_results.csv 跳过已完成组合
+
+sweep:
+  ks: [10, 15, 20, 30, 40, 60]     # 主题数网格
+  seeds: [42]                      # 随机种子集合（可多值，如 [1,7,42]）
+  n_iter: 200                     # 训练迭代步数（传递给 03）
+  infer_iter: 100                  # 推断迭代步数（传递给 04）
+  choose_by: "val_r2"              # 排行榜主排序键：val_r2 | val_direction_acc | val_rmse | val_mae | test_*
+  secondary: ["val_rmse", "val_direction_acc"]  # 次排序键，按顺序依次比
+  jobs: -1                          # 保持 1（05 串行执行 03/04，避免改写 default.yaml 冲突）
+  resume: true                     # 断点续跑
+# ===============================================================================

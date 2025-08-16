@@ -1,0 +1,60 @@
+# === 唯一配置入口：configs/default.yaml =======================================
+# 所有脚本（02/03/04/05）仅从此处读取参数；缺失即报错。
+# 说明：
+# - dates 下拆分 train / val / test 三段，各自 start/end 可独立设定
+# - align.mode 统一训练与评估的对齐口径（本次恢复为 forward=原规则）
+# - vocab 用于 02（是否只在训练窗口内建词表、阈值等）
+# - model 用于 03（K、seed、n_iter）
+# - eval 用于 04（推断迭代与评估视窗）
+# - sweep 仅给 05 作为默认基底；05 会在此基础上做临时覆写（如 ks/seeds）
+
+data:
+  news_path: "data/news.parquet"   # Step01 输出
+  fx_path:   "data/fx.parquet"
+
+dates:
+  train:
+    start: "1984-01-01"            # 可为 null（表示从最早数据开始）
+    end:   "2025-03-10"           # 必填；02/03 使用
+  val:
+    start: "2019-01-01"            # 必填；04 使用
+    end:   "2019-12-31"            # 必填；04 使用
+  test:
+    start: "2020-01-01"            # 必填；04 使用
+    end:   "2025-03-10"                    # 可为 null（表示直到样本末尾）
+
+align:
+  # 对齐口径（统一用于 03 训练 与 04 评估）：
+  # - forward：新闻日 D 对齐到 >=D 的最近交易日 T，标签取 y_T = log C_{T+1}-log C_T（=原来的 next_trading_day 规则）
+  # - backward：新闻日 D 对齐到 <=D 的最近交易日 T*，标签取 y_{T*}（我们刚做过的 D→D+1 实验口径）
+  mode: "forward"
+
+vocab:
+  # 仅 Step 02 使用
+  use_train_window: true           # 若 true：仅用 [train.start, train.end] 的新闻建词表；false：全量新闻
+  min_df: 10
+  max_doc_ratio: 0.3
+  keep_n: 2000
+
+model:
+  # 仅 Step 03 使用
+  k: 8
+  seed: 5
+  n_iter: 3000
+
+eval:
+  # 仅 Step 04 使用
+  infer_iter: 100
+  horizons: [1]                    # 评估视窗集合；只保留 1 则与旧版完全一致
+
+sweep:
+  # 仅 Step 05 作为基底（05 会基于此做临时覆写以扫参）
+  ks: [15]
+  seeds: [42]
+  n_iter: 3000
+  infer_iter: 100
+  choose_by: "val_r2"
+  secondary: ["val_rmse", "val_direction_acc"]
+  jobs: -1
+  resume: true
+# ==============================================================================

@@ -1,0 +1,9 @@
+{
+  "news_rows": 104801,
+  "news_date_min": "1984-01-02",
+  "news_date_max": "2025-03-15",
+  "fx_rows": 12806,
+  "fx_date_min": "1981-01-02",
+  "fx_date_max": "2025-08-09",
+  "note": "Step01 完成：CSV→Parquet（list[str]，engine=pyarrow）"
+}
